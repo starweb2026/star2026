@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">title data-i18n="worksTitle">My Works</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;
+  background:url(bg.jpg) center/cover fixed;
+  color:#333;line-height:1.8;min-height:100vh;
+  animation:pageFadeIn 0.8s ease forwards, bgBreath 8s infinite alternate ease-in-out;
+  transition:background 0.8s ease;opacity:0;
+}
+@keyframes pageFadeIn { to { opacity:1; } }
+@keyframes bgBreath {0%{background-color:#fcfcfc;}100%{background-color:#eef7ff;}}
+body.dark{
+  background:#121212;color:#eee;
+  animation:pageFadeIn 0.8s ease forwards, bgBreathDark 8s infinite alternate ease-in-out;
+}
+@keyframes bgBreathDark {0%{background-color:#121212;}100%{background-color:#1a1a2e;}}
+body::before{
+  content:'';position:fixed;top:0;left:0;right:0;bottom:0;
+  background:rgba(255,255,255,0.85);z-index:-1;
+  animation:fadeBg 8s infinite ease-in-out;
+}
+@keyframes fadeBg {0%{opacity:0.85}50%{opacity:0.95}100%{opacity:0.85}}
+body.dark::before{background:rgba(0,0,0,0.75)}
+
+#loadBar{position:fixed;top:0;left:0;width:0%;height:3px;background:#a855f7;z-index:9999999;transition:width 0.3s ease;}
+#mouseGlow{position:fixed;width:280px;height:280px;background:radial-gradient(circle,rgba(168,85,247,0.15) 0%,transparent 70%);pointer-events:none;transform:translate(-50%,-50%);z-index:-1;transition:transform 0.1s ease;}
+.loader{position:fixed;top:0;left:0;width:100%;height:100%;background:#fff;display:flex;align-items:center;justify-content:center;z-index:999999;transition:all 0.6s;}
+body.dark .loader{background:#111;}
+.loader.hidden{opacity:0;visibility:hidden;}
+.loader::after{content:"";width:40px;height:40px;border:3px solid #a855f7;border-top-color:transparent;border-radius:50%;animation:spin 1s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.canvas-bg{position:fixed;top:0;left:0;width:100%;height:100%;z-index:-2;pointer-events:none;}
+.stars{position:fixed;top:0;left:0;width:100%;height:100%;z-index:-3;pointer-events:none;opacity:0;transition:opacity 1s ease;}
+body.dark .stars{opacity:1;}
+.wave-ripple{position:fixed;border:3px solid #a855f7;border-radius:50%;pointer-events:none;animation:waveRipple 1.2s forwards;z-index:99999;}
+@keyframes waveRipple{0%{transform:scale(0);opacity:1;}100%{transform:scale(6);opacity:0;}}
+.btnRipple{position:absolute;background:rgba(168,85,247,0.3);border-radius:50%;transform:scale(0);animation:btnRippleAnim 0.6s ease;pointer-events:none;}
+@keyframes btnRippleAnim{to{transform:scale(2);opacity:0;}}
+.particle{position:fixed;width:4px;height:4px;background:#a855f7;border-radius:50%;pointer-events:none;animation:particle 1s forwards;z-index:99999;}
+@keyframes particle{to{transform:translate(0,-30px) scale(0);opacity:0;}}
+.snow-container{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9999;}
+.snow{position:absolute;color:#fff;font-size:12px;animation:snowfall linear infinite;}
+@keyframes snowfall{0%{transform:translateY(-10px) rotate(0deg);opacity:1;}100%{transform:translateY(100vh) rotate(360deg);opacity:0;}}
+
+.navbar{background:rgba(30,41,59,0.9);padding:18px 0;text-align:center;position:sticky;top:0;z-index:999;}
+.navbar a{color:#f8fafc;margin:0 12px;text-decoration:none;font-size:15px;font-weight:500;}
+.navbar a.active{color:#38bdf8;}
+#toggleDark{background:#38bdf8;color:white;border:none;padding:6px 12px;border-radius:999px;cursor:pointer;transition:all 0.4s;position:relative;overflow:hidden;}
+#toggleDark.rotate{animation:darkRotate 0.6s ease-out;}
+@keyframes darkRotate{0%{transform:rotate(0deg);}100%{transform:rotate(360deg);}}
+.lang-group{margin-top:8px;}
+.lang-btn{background:#555;color:white;border:none;padding:4px 8px;border-radius:999px;margin:0 2px;font-size:12px;transition:all 0.3s;position:relative;overflow:hidden;}
+.lang-btn.active{background:#a855f7;}
+
+.container{max-width:800px;margin:70px auto;padding:0 20px;}
+.card{background:rgba(255,255,255,0.9);padding:50px;border-radius:24px;box-shadow:0 10px 40px rgba(0,0,0,0.08);text-align:center;transition:all 0.4s ease;backdrop-filter:blur(6px);opacity:0;transform:translateY(40px);}
+body.dark .card{background:rgba(30,30,30,0.85);}
+.card.show{opacity:1;transform:translateY(0);}
+.avatar{width:140px;height:140px;border-radius:50%;object-fit:cover;border:5px solid #e2e8f0;margin-bottom:24px;transition:transform 0.3s;}
+.avatar:hover{transform:rotate(10deg);}
+.card h1{font-size:36px;margin-bottom:16px;color:#1e293b;}
+body.dark .card h1{color:#fff;}
+.card p{font-size:18px;color:#64748b;line-height:1.8;margin:10px 0;}
+body.dark .card p{color:#ccc;}
+.clock{margin-top:12px;font-size:17px;font-weight:bold;color:#1e293b;}
+body.dark .clock{color:#fff;}
+.work-item{padding:16px 20px;background:#f8fafc;border-radius:16px;margin:12px 0;text-align:left;}
+body.dark .work-item{background:#1e293b;}
+.work-item h3{font-size:20px;color:#1e293b;margin-bottom:6px;}
+body.dark .work-item h3{color:#fff;}
+.work-item p{font-size:16px;color:#64748b;}
+body.dark .work-item p{color:#ccc;}
+
+.fade{opacity:0;transition:opacity 0.4s;}
+.bounce-in{animation:bounceIn 0.6s ease forwards;opacity:0;transform:scale(0.5);}
+@keyframes bounceIn{60%{transform:scale(1.1);opacity:1;}100%{transform:scale(1);opacity:1;}}
+.scroll-bounce{opacity:0;transform:translateY(30px) scale(0.98);transition:all 0.5s ease;}
+.scroll-bounce.show{opacity:1;transform:translateY(0) scale(1);}
+
+@media(max-width:768px){
+  .card{padding:30px 20px;}
+  .avatar{width:110px;height:110px;}
+  .navbar a{margin:0 8px;font-size:14px;}
+}
+</style>
+</head>
+<body>
+
+<div id="loadBar"></div>
+<div id="mouseGlow"></div>
+<canvas class="canvas-bg" id="canvas"></canvas>
+<div class="stars"></div>
+<div class="loader" id="loader"></div>
+<div class="snow-container" id="snow"></div>
+
+<div class="navbar">
+  <a href="index.html" data-i18n="nav.home">Home</a>
+  <a href="about.html" data-i18n="nav.about">About</a>
+  <a href="works.html" class="active" data-i18n="nav.works">Works</a>
+  <button id="toggleDark" data-i18n="darkMode">Dark Mode</button>
+  <div class="lang-group">
+    <button class="lang-btn" onclick="setLang('zh')">中文</button>
+    <button class="lang-btn" onclick="setLang('en')">EN</button>
+    <button class="lang-btn" onclick="setLang('ja')">日本語</button>
+    <button class="lang-btn" onclick="setLang('ko')">한국어</button>
+    <button class="lang-btn" onclick="setLang('fr')">FR</button>
+  </div>
+</div>
+
+<div class="container">
+  <div class="card" id="card">
+    <h1 id="typeTitle" data-i18n="worksTitle">My Works</h1>
+
+    <div class="work-item">
+      <h3>个人网站</h3>
+      <p>使用 HTML + CSS + JS 开发的响应式个人主页</p>
+    </div>
+    <div class="work-item">
+      <h3>前端特效项目</h3>
+      <p>包含动画、交互、暗黑模式、多语言切换的网站</p>
+    </div>
+    <div class="work-item">
+      <h3>UI 设计</h3>
+      <p>简洁美观的界面设计与交互动画</p>
+    </div>
+    <div class="work-item">
+      <h3>持续开发中...</h3>
+      <p>未来会发布更多有趣的项目</p>
+    </div>
+
+    <div class="clock scroll-bounce" id="clock"></div>
+  </div>
+</div>
+
+<script src="effects.js"></script>
+
+<style>
+@keyframes glow{from{filter:brightness(1);}to{filter:brightness(1.3);}}
+@keyframes float{0%{transform:translateY(0);opacity:1;}100%{transform:translateY(-25px);opacity:0;}}
+</style>
+
+<script>
+document.addEventListener('mouseover',function(e){
+  let tag = e.target.tagName;
+  if(tag == 'P' || tag == 'H1' || tag == 'H2' || tag == 'H3' || tag == 'DIV'){
+    let star = document.createElement('span');
+    star.innerText = '✦';
+    star.style.cssText = 'position:absolute; color:#a855f7; font-size:14px; pointer-events:none; animation:float 1s forwards; z-index:999';
+    star.style.left = e.clientX + 'px';
+    star.style.top = e.clientY + 'px';
+    document.body.appendChild(star);
+    setTimeout(()=>star.remove(),1000);
+  }
+});
+</script>
+
+<style>
+@keyframes meteor {
+  0%{transform:translate(-100px,-100px);opacity:0;}
+  10%{opacity:1;}
+  100%{transform:translate(400px,400px);opacity:0;}
+}
+@keyframes typing{from{opacity:0;transform:translateY(5px);}to{opacity:1;transform:translateY(0);}}
+@keyframes starFlicker {0%{opacity:0.2;}50%{opacity:1;}100%{opacity:0.2;}}
+</style>
+
+<script>
+window.addEventListener('load',()=>{
+  let meteor = document.createElement('div');
+  meteor.style.cssText = `
+    position:fixed; width:80px; height:2px;
+    background:linear-gradient(90deg,#a855f7,transparent);
+    z-index:999; pointer-events:none;
+    top:15%; left:15%; border-radius:10px;
+    animation:meteor 1.2s ease-out forwards;
+  `;
+  document.body.appendChild(meteor);
+  setTimeout(()=>meteor.remove(),1500);
+});
+
+document.addEventListener('DOMContentLoaded',()=>{
+  let texts = [];
+  let title = document.querySelector('h1');
+  let desc = document.querySelectorAll('p, h3');
+  if(title) texts.push(title);
+  desc.forEach(p => texts.push(p));
+
+  let delay = 0;
+  texts.forEach(el => {
+    let content = el.innerText;
+    el.innerText = '';
+    el.style.opacity = '1';
+    for(let char of content){
+      let span = document.createElement('span');
+      span.innerText = char;
+      span.style.opacity = '0';
+      span.style.animation = `typing 0.5s ease forwards ${delay}s`;
+      el.appendChild(span);
+      delay += 0.04;
+    }
+  });
+});
+
+setInterval(()=>{
+  if(!document.body.classList.contains('dark')) return;
+  let star = document.createElement('div');
+  star.innerText = '⭐';
+  star.style.cssText = `
+    position:fixed; font-size:10px;
+    left:${Math.random()*100}vw;
+    top:${Math.random()*100}vh;
+    animation:starFlicker 1.8s ease-in-out;
+    z-index:1; pointer-events:none;
+  `;
+  document.body.appendChild(star);
+  setTimeout(()=>star.remove(),1800);
+},350);
+</script>
+
+<style>
+@keyframes moonShine { 0%{left:-20%;} 100%{left:120%;} }
+@keyframes fall { 0%{transform:translateY(0) rotate(0deg); opacity:1;} 100%{transform:translateY(100vh) rotate(360deg); opacity:0;} }
+</style>
+
+<script>
+setInterval(()=>{
+  if(!document.body.classList.contains('dark')) return;
+  let moon = document.createElement('div');
+  moon.style.cssText = `position:fixed; top:20%; width:100%; height:120px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,0.05),transparent);
+  animation:moonShine 8s linear; z-index:0; pointer-events:none;`;
+  document.body.appendChild(moon);
+  setTimeout(()=>moon.remove(),8000);
+},10000);
+
+setInterval(()=>{
+  if(!document.body.classList.contains('dark')) return;
+  let p = document.createElement('div');
+  p.innerText = '✧';
+  p.style.cssText = `position:fixed; font-size:9px; color:#a855f7;
+  left:${Math.random()*100}vw; top:-10px; animation:fall 3.5s linear; z-index:1; pointer-events:none;`;
+  document.body.appendChild(p);
+  setTimeout(()=>p.remove(),3500);
+},600);
+</script>
+<style>
+.glow-hover {
+  transition: all 0.3s ease;
+}
+.aurora {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1s ease;
+}
+body.dark .aurora {
+  opacity: 0.08;
+}
+.card-glow {
+  position: relative;
+}
+.card-glow::before {
+  content: '';
+  position: absolute;
+  top: -2px; left: -2px; right: -2px; bottom: -2px;
+  border-radius: 26px;
+  background: linear-gradient(90deg, #a855f7, #38bdf8, #a855f7);
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 1.5s ease;
+  animation: borderPulse 3s infinite ease-in-out;
+}
+body.dark .card-glow::before {
+  opacity: 0.3;
+}
+@keyframes borderPulse {
+  0% { opacity: 0.2; }
+  50% { opacity: 0.45; }
+  100% { opacity: 0.2; }
+}
+</style>
+
+<script>
+document.querySelectorAll('a, button, .btn, h1, h2, h3, p').forEach(el => {
+  el.classList.add('glow-hover');
+  el.addEventListener('mouseenter', () => {
+    el.style.filter = 'brightness(1.25) drop-shadow(0 0 8px #a855f7)';
+  });
+  el.addEventListener('mouseleave', () => {
+    el.style.filter = 'brightness(1)';
+  });
+});
+
+aurora.classList.add('aurora');
+aurora.style.background = `
+  radial-gradient(circle at 30% 80%, rgba(168,85,247,0.4), transparent 40%),
+  radial-gradient(circle at 70% 20%, rgba(56,189,248,0.3), transparent 40%)
+`;
+aurora.style.animation = 'auroraMove 18s linear infinite';
+document.body.appendChild(aurora);
+
+let style = document.createElement('style');
+style.innerHTML = `
+@keyframes auroraMove {
+  0% { background-position: 0% 0%; }
+  50% { background-position: 100% 100%; }
+  100% { background-position: 0% 0%; }
+}`;
+document.head.appendChild(style);
+
+</script>
+<style>
+@keyframes lightningFlash {
+  0% { opacity: 0; }
+  50% { opacity: 0.12; }
+  100% { opacity: 0; }
+}
+.lightning {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(to right, rgba(168,85,247,0.3), transparent);
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  border-radius: 0;
+}
+</style>
+
+<script>
+function flashLightning() {
+  if (!document.body.classList.contains('dark')) return;
+
+  let flash = document.createElement('div');
+  flash.classList.add('lightning');
+  flash.style.animation = 'lightningFlash 0.7s ease-out forwards';
+  document.body.appendChild(flash);
+
+  setTimeout(() => {
+    flash.remove();
+  }, 800);
+}
+
+  if (Math.random() > 0.92) {
+    flashLightning();
+  }
+}, 1300);
+</script>
+<style>
+@keyframes meteorStorm {
+  0% { transform: translate(-10vw, -10vh); opacity: 0; }
+  10% { opacity: 1; }
+  100% { transform: translate(50vw, 60vh); opacity: 0; }
+}
+@keyframes edgeLightning {
+  0% { opacity: 0; }
+  50% { opacity: 0.2; }
+  100% { opacity: 0; }
+}
+@keyframes electricity {
+  0% { background-position: 0 0; }
+  100% { background-position: 200% 0; }
+}
+.star-gravity {
+  position: fixed;
+  width: 3px;
+  height: 3px;
+  background: rgba(255,255,255,0.8);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: -2;
+  transition: transform 0.1s linear;
+}
+.meteor {
+  position: fixed;
+  width: 60px;
+  height: 1.5px;
+  background: linear-gradient(90deg, #a855f7, transparent);
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 99px;
+}
+.top-lightning {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #a855f7, transparent);
+  z-index: 99;
+  pointer-events: none;
+  opacity: 0;
+}
+.card-electricity::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: 26px;
+  background: linear-gradient(90deg, #a855f7, #38bdf8, #a855f7);
+  background-size: 200% 100%;
+  opacity: 0;
+  z-index: -1;
+  animation: electricity 2s linear infinite;
+}
+</style>
+
+<script>
+function createMeteor() {
+  if (!document.body.classList.contains('dark')) return;
+  const m = document.createElement('div');
+  m.classList.add('meteor');
+  m.style.left = Math.random() * 80 + 'vw';
+  m.style.top = Math.random() * 40 + 'vh';
+  m.style.animation = 'meteorStorm 1.2s ease-out forwards';
+  document.body.appendChild(m);
+  setTimeout(() => m.remove(), 1500);
+}
+setInterval(() => Math.random() > 0.9 && createMeteor(), 1000);
+
+let stars = [];
+for (let i = 0; i < 30; i++) {
+  const s = document.createElement('div');
+  s.classList.add('star-gravity');
+  s.x = Math.random() * innerWidth;
+  s.y = Math.random() * innerHeight;
+  s.style.left = s.x + 'px';
+  s.style.top = s.y + 'px';
+  document.body.appendChild(s);
+  stars.push(s);
+}
+addEventListener('mousemove', e => {
+  if (!document.body.classList.contains('dark')) return;
+  stars.forEach(s => {
+    const dx = e.clientX - s.x;
+    const dy = e.clientY - s.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist < 160) {
+      s.style.transform = `translate(${dx * 0.1}px, ${dy * 0.1}px)`;
+    } else {
+      s.style.transform = 'translate(0,0)';
+    }
+  });
+});
+
+function topFlash() {
+  if (!document.body.classList.contains('dark')) return;
+  const t = document.createElement('div');
+  t.classList.add('top-lightning');
+  t.style.animation = 'edgeLightning 0.6s ease forwards';
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 800);
+}
+setInterval(() => Math.random() > 0.94 && topFlash(), 1200);
+
+document.querySelectorAll('.card, .work-item').forEach(el => {
+  el.style.position = 'relative';
+  el.classList.add('card-electricity');
+});
+setInterval(() => {
+  const show = document.body.classList.contains('dark');
+  document.querySelectorAll('.card-electricity::before').forEach(pseudo => {
+    pseudo.style.opacity = show ? 0.15 : 0;
+  });
+}, 100);
+</script>
+let stars = [];
+for (let i = 0; i < 30; i++) {
+  const s = document.createElement('div');
+  s.classList.add('star-gravity');
+  s.x = Math.random() * innerWidth;
+  s.y = Math.random() * innerHeight;
+  s.style.left = s.x + 'px';
+  s.style.top = s.y + 'px';
+  document.body.appendChild(s);
+  stars.push(s);
+}
+addEventListener('mousemove', e => {
+  if (!document.body.classList.contains('dark')) return;
+  stars.forEach(s => {
+    const dx = e.clientX - s.x;
+    const dy = e.clientY - s.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist < 160) {
+      s.style.transform = `translate(${dx * 0.1}px, ${dy * 0.1}px)`;
+    } else {
+      s.style.transform = 'translate(0,0)';
+    }
+  });
+});
+
+</body>
+</html>
