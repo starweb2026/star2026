@@ -1,14 +1,14 @@
 const i18n = {
   en:{
     title:"My Website",nav:{home:"Home",about:"About",works:"Works"},darkMode:"Dark Mode",
-    welcome:"Welcome to My Website",built:"Built with macOS + iTerm + HTML + CSS",viewWorks:"View My Works",visit:"This page has been viewed",times:"times",
+    welcome:"Welcome to My Website Y2026",built:"Built with macOS + iTerm + HTML + CSS",viewWorks:"View My Works",visit:"This page has been viewed",times:"times",
     msgBoard:"Message Board",placeholder:"Write your message...",send:"Send",
     aboutTitle:"About Me",aboutDesc1:"Hi there! I'm a passionate developer who loves building clean, beautiful, and functional websites.",aboutDesc2:"I specialize in front-end development, UI design, and creating smooth interactive experiences.",aboutDesc3:"When I'm not coding, I enjoy learning new technologies, exploring design trends, and making cool personal projects like this website.",aboutDesc4:"Thanks for visiting, and I hope you enjoy my work!",
     worksTitle:"My Works",work1:"Personal Portfolio Website",work2:"Interactive UI Design Projects",work3:"Fast & Responsive Web Apps",work4:"Smooth Animation & Interaction",workDesc:"More projects coming soon!"
   },
   zh:{
     title:"我的网站",nav:{home:"首页",about:"关于",works:"作品"},darkMode:"暗黑模式",
-    welcome:"欢迎来到我的网站",built:"基于 macOS + iTerm + HTML + CSS 构建",viewWorks:"查看我的作品",visit:"本页面已被访问",times:"次",
+    welcome:"欢迎来到我的网站 Y2026 test",built:"基于 macOS + iTerm + HTML + CSS 构建",viewWorks:"查看我的作品",visit:"本页面已被访问",times:"次",
     msgBoard:"留言板",placeholder:"写下你的留言...",send:"发送",
     aboutTitle:"关于我",aboutDesc1:"你好！我是一名热爱创作简洁、美观、实用网站的开发者。",aboutDesc2:"我专注于前端开发、UI设计，并打造流畅的交互体验。",aboutDesc3:"不写代码时，我喜欢学习新技术、研究设计趋势，并制作像本站一样的有趣项目。",aboutDesc4:"感谢你的访问，希望你喜欢我的作品！",
     worksTitle:"我的作品",work1:"个人作品集网站",work2:"交互式UI设计项目",work3:"快速响应式网页应用",work4:"流畅动画与交互动效",workDesc:"更多项目即将上线！"
